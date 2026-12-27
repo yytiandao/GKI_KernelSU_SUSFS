@@ -71,6 +71,11 @@ def main() -> None:
     except OSError as exc:
         fail(f"cannot read {path}: {exc}")
 
+    # main-branch layout has a single EXPECTED_HASH constant, no table: skip trimming then.
+    if not any(TABLE_START_RE.search(ln) for ln in lines):
+        print("no apk_sign_keys[] table found (main-branch single-manager layout) — skipping trim")
+        return
+
     start, end = table_bounds(lines, "pre-write")
     rows = [i for i in range(start + 1, end) if ROW_RE.match(lines[i])]
     if len(rows) != EXPECTED_ROWS:
